@@ -19,9 +19,9 @@ O site é uma aplicação web moderna que apresenta a associação (Jiu-Jitsu e 
 | `supabase/migrations/` | Scripts SQL originais do banco de dados |
 | `dist/` | Versão do site já compilada, pronta para publicação em serviço de hospedagem |
 | `CONFIGURACAO-ADMIN.sql` | Script que garante a permissão de administrador ao e-mail autorizado |
-| `CORRIGIR-TRIGGER-AUDIT.sql` | Correção do gatilho de auditoria do banco (resolver erros de atualização) |
+| `CORRIGIR-TRIGGER-AUDIT.sql` | Substituído pela migração de 30/12/2026 |
 | `CRIAR-BUCKET-GALERIA.sql` | Script alternativo de criação do armazenamento de fotos |
-| `CRIAR-TABELA-BIBLIOTECA.sql` | Criação da tabela de biblioteca interna de fotos |
+| `CRIAR-TABELA-BIBLIOTECA.sql` | Substituído pela migração de 30/12/2026 |
 | `LEIA-ME-PACOTE-COMPLETO.md` | Este guia mestre |
 | `AGNEP-PROJETO-DOCUMENTACAO.md` | Documentação geral do projeto |
 | `COMO-RODAR.md` | Instruções para rodar o site no computador |
@@ -77,8 +77,8 @@ VITE_SUPABASE_PUBLISHABLE_KEY="SUA-CHAVE-ANON-AQUI"
 ### Passo 4 — Criar as tabelas do banco
 
 1. No Supabase, abra **SQL Editor → New query**
-2. Cole o conteúdo dos scripts (na ordem): `CRIAR-TABELA-BIBLIOTECA.sql` e `CONFIGURACAO-ADMIN.sql`
-3. Para o armazenamento de fotos, crie um bucket chamado `galeria` em **Storage → New bucket**, marque **Public bucket**, e crie 2 políticas em Policies: uma de **INSERT para authenticated** e uma de **SELECT pública** (detalhes no arquivo `CRIAR-BUCKET-GALERIA.sql` como referência)
+2. Execute as migrações de `supabase/migrations/`, em ordem. A última, `20261230000000_correcoes_seguranca.sql`, é obrigatória para a segurança
+3. Antes da última migração, crie os buckets `galeria` (público, com `CRIAR-BUCKET-GALERIA.sql`), `documentos`, `patrocinadores` e `equipe`. Não crie políticas à mão: a migração define as corretas
 
 ### Passo 5 — Criar o usuário administrador
 

@@ -38,9 +38,6 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  /* Modo do formulário: "login" (entrar) ou "signup" (criar conta) */
-  const [mode, setMode] = useState<"login" | "signup">("login");
 
   /*
     Efeito para processar callbacks de autenticação na URL (fluxo PKCE) e
@@ -79,52 +76,24 @@ function AuthPage() {
   /*
     Função chamada ao submeter o formulário de email/senha.
     - Prevê comportamento padrão do form
-    - No modo "login": tenta autenticar via Supabase com email e senha e, em
-      caso de sucesso, navega para /admin
-    - No modo "signup": cria uma nova conta via Supabase; um gatilho no banco
-      (on_auth_user_created_grant_admin) concede automaticamente a role de
-      administrador para o email autorizado; após o cadastro o usuário pode
-      entrar normalmente
+    - Autentica via Supabase com email e senha e, em caso de sucesso, navega
+      para /admin
+    - Não há cadastro pelo site: contas são criadas no painel do Supabase
     - Em caso de erro, mostra mensagem apropriada
   */
   async function handleEmailLogin(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setSuccess(null);
     setLoading(true);
     try {
-      if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) {
-          // Tradução amigável dos erros do Supabase para o usuário final
-          setError(traduzirErroSupabase(error.message, mode));
-          return;
-        }
-        // Autenticação bem-sucedida: redireciona para área administrativa
-        navigate({ to: "/admin" });
-      } else {
-        /*
-          SEGURANÇA: o cadastro público é permitido APENAS para o e-mail
-          autorizado pela administração da AGNEP. Qualquer outro e-mail
-          deve ser criado manualmente pelo administrador no painel do
-          Supabase (Authentication > Users), evitando que desconhecidos
-          criem contas no sistema.
-        */
-        const adminEmail = "pedroigorgoncalvesmelo@gmail.com";
-        if (email.trim().toLowerCase() !== adminEmail) {
-          setError("Cadastros são criados pela administração da AGNEP. Para criar outra conta, entre em contato conosco.");
-          return;
-        }
-        const { error } = await supabase.auth.signUp({ email, password });
-        if (error) {
-          // Tradução amigável dos erros do Supabase (ex.: rate limit de e-mail)
-          setError(traduzirErroSupabase(error.message, mode));
-          return;
-        }
-        setSuccess(
-          "Conta criada com sucesso! O acesso administrativo já está liberado. Use o botão Entrar com seus dados.",
-        );
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        // Tradução amigável dos erros do Supabase para o usuário final
+        setError(traduzirErroSupabase(error.message));
+        return;
       }
+      // Autenticação bem-sucedida: redireciona para área administrativa
+      navigate({ to: "/admin" });
     } catch {
       // Erro genérico de rede ou inesperado
       setError("Não foi possível conectar ao servidor do Supabase. Verifique sua internet e se o .env está configurado com as chaves corretas do seu projeto.");
@@ -133,22 +102,16 @@ function AuthPage() {
     }
   }
 
-  /*
-    Traduz as mensagens técnicas do Supabase para português claro e sugere
-    a solução apropriada. Em especial, o erro de rate limit (429) ocorre no
-    plano gratuito do Supabase quando há muitas tentativas de envio de
-    e-mail de confirmação; a solução recomendada é criar o usuário
-    diretamente no painel do Supabase.
-  */
-  function traduzirErroSupabase(msg: string, modo: "login" | "signup"): string {
+  /* Traduz as mensagens técnicas do Supabase para português claro. */
+  function traduzirErroSupabase(msg: string): string {
     if (/rate limit/i.test(msg)) {
-      return "O Supabase limitou temporariamente o envio de e-mails de confirmação (limite do plano gratuito, muitas tentativas seguidas). Solução: crie o usuário diretamente no painel do Supabase (Authentication > Users > Add user, marcando Auto Confirm User).";
+      return "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.";
     }
     if (/invalid login credentials/i.test(msg)) {
       return "E-mail ou senha incorretos. Verifique os dados digitados.";
     }
     if (/email not confirmed/i.test(msg)) {
-      return "O e-mail ainda não foi confirmado. Crie o usuário no painel do Supabase marcando Auto Confirm User, ou desative a confirmação de e-mail em Authentication > Providers > Email.";
+      return "O e-mail ainda não foi confirmado. Abra o link de confirmação enviado para ele.";
     }
     if (/network/i.test(msg) || /fetch/i.test(msg)) {
       return "Não foi possível conectar ao servidor do Supabase. Verifique sua internet e se o .env está configurado com as chaves corretas do seu projeto.";
@@ -197,12 +160,10 @@ function AuthPage() {
 
         {/* Título e descrição da página */}
         <h1 className="heading-display text-3xl">
-          {mode === "login" ? "Acesso restrito" : "Criar conta"}
+          Acesso restrito
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {mode === "login"
-            ? "Entre com seu email institucional para gerenciar o conteúdo do site."
-            : "Use o email autorizado pela administração da AGNEP para criar sua conta. Outros e-mails devem ser cadastrados pelo administrador."}
+          Entre com seu email institucional para gerenciar o conteúdo do site.
         </p>
 
         {/* Formulário de login por email/senha */}
@@ -234,13 +195,6 @@ function AuthPage() {
             />
           </div>
 
-          {/* Exibe mensagem de sucesso quando existe (após criar conta) */}
-          {success && (
-            <p className="border-l-4 border-primary bg-primary/10 px-3 py-2 text-xs text-primary">
-              {success}
-            </p>
-          )}
-
           {/* Exibe mensagem de erro quando existe */}
           {error && (
             <p className="border-l-4 border-destructive bg-destructive/10 px-3 py-2 text-xs text-destructive">
@@ -254,31 +208,9 @@ function AuthPage() {
             disabled={loading}
             className="w-full bg-primary px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground transition hover:brightness-110 disabled:opacity-50"
           >
-            {loading
-              ? mode === "login"
-                ? "Entrando..."
-                : "Criando conta..."
-              : mode === "login"
-                ? "Entrar"
-                : "Criar minha conta"}
+            {loading ? "Entrando..." : "Entrar"}
           </button>
         </form>
-
-        {/* Alternância entre entrar e criar conta */}
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          {mode === "login" ? "Ainda não tem conta?" : "Já tem uma conta?"}{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setError(null);
-              setSuccess(null);
-              setMode(mode === "login" ? "signup" : "login");
-            }}
-            className="font-bold text-primary underline-offset-2 hover:underline"
-          >
-            {mode === "login" ? "Criar conta" : "Entrar"}
-          </button>
-        </p>
 
         {/* Separador entre login por email e opções alternativas */}
         <div className="my-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
@@ -287,24 +219,14 @@ function AuthPage() {
           <span className="h-px flex-1 bg-border" />
         </div>
 
-        {/* Botão para iniciar fluxo OAuth com Google (visível apenas no modo login) */}
-        {mode === "login" && (
-          <>
-            {/* Separador entre login por email e opções alternativas */}
-            <div className="my-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-              <span className="h-px flex-1 bg-border" />
-              ou
-              <span className="h-px flex-1 bg-border" />
-            </div>
-            <button
-              type="button"
-              onClick={handleGoogle}
-              className="w-full border border-border bg-background px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] transition hover:bg-accent"
-            >
-              Continuar com Google
-            </button>
-          </>
-        )}
+        {/* Botão para iniciar fluxo OAuth com Google */}
+        <button
+          type="button"
+          onClick={handleGoogle}
+          className="w-full border border-border bg-background px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] transition hover:bg-accent"
+        >
+          Continuar com Google
+        </button>
 
         {/* Informação adicional para o usuário */}
         <p className="mt-8 text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">

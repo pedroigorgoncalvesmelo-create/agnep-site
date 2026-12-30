@@ -13,6 +13,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { supabase } from "@/integrations/supabase/client";
+import { SUPABASE_PUBLIC_URL } from "@/integrations/supabase/public-config";
 import { getSignedUrls } from "@/lib/storage";
 
 // Define a rota de arquivo para "/galeria-fotos" com metadados (head) e componente
@@ -71,7 +72,7 @@ function Galeria() {
       // Gera URLs assinadas para os paths do storage; URLs externas passam direto
       const paths = (f ?? []).map((x) => x.imagem_url).filter((p) => !/^https?:\/\//.test(p));
       const urlsMap = paths.length > 0 ? await getSignedUrls("galeria", paths) : {};
-      const base = (import.meta.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
+      const base = SUPABASE_PUBLIC_URL.replace(/\/$/, "");
       const finalUrls: Record<string, string> = {};
       (f ?? []).forEach((x) => {
         finalUrls[x.imagem_url] = /^https?:\/\//.test(x.imagem_url)

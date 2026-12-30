@@ -10,6 +10,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { inscreverEmail } from "@/lib/inscricao";
 import heroImg from "@/assets/hero-agnep.jpg";
 import jjImg from "@/assets/jiujitsu-class.jpg";
 import xadrezImg from "@/assets/xadrez-class.jpg";
@@ -690,17 +691,10 @@ function HomeNovidadesForm() {
       return;
     }
     setEnviando(true);
-    const { error } = await supabase.from("inscricoes").insert({ email: emailLimpo, ativo: true });
+    const erro = await inscreverEmail(emailLimpo);
     setEnviando(false);
-    if (error) {
-      // E-mail já inscrito (viola a restrição unique) — tratamos como sucesso amigável
-      if (error?.code === "23505") {
-        setMensagem("Este e-mail já está inscrito! Você será avisado sempre que o site for atualizado. 🎉");
-      } else {
-        const det = error ? `${error.message ?? ""}${error.details ? ` (${error.details})` : ""}` : "";
-        setMensagem(`Não foi possível concluir a inscrição (código ${error?.code ?? "?"}). ${det}`);
-        console.error("[inscricao] erro:", error);
-      }
+    if (erro) {
+      setMensagem(erro);
     } else {
       setMensagem("Inscrição realizada! Você receberá um aviso por e-mail sempre que o site for atualizado. 🎉");
       setEmail("");

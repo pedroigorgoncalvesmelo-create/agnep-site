@@ -19,6 +19,7 @@ import {
   type ReactNode,
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { SUPABASE_PUBLIC_URL } from "@/integrations/supabase/public-config";
 import { Pencil, X } from "lucide-react";
 import { uploadFile, getSignedUrl, getSignedUrls } from "@/lib/storage";
 
@@ -387,7 +388,7 @@ function MediaPicker({ kind, onSelect, onClose }: MediaPickerProps) {
                 let url = await getSignedUrl("galeria", path);
                 if (!url) {
                   // Fallback: URL pública do bucket (o bucket "galeria" é público)
-                  const base = (import.meta.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
+                  const base = SUPABASE_PUBLIC_URL.replace(/\/$/, "");
                   url = `${base}/storage/v1/object/public/galeria/${path}`;
                 }
                 setItems((prev) => [
@@ -505,7 +506,7 @@ export function EImage({
       let url = await getSignedUrl("galeria", savedValue);
       if (!url) {
         // Fallback: URL pública do bucket (o bucket "galeria" é público)
-        const base = (import.meta.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
+        const base = SUPABASE_PUBLIC_URL.replace(/\/$/, "");
         url = `${base}/storage/v1/object/public/galeria/${savedValue}`;
       }
       if (!cancel) setSrc(url ?? savedValue);

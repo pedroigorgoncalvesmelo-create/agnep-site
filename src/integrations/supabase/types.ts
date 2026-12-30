@@ -512,6 +512,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      inscrever_email: {
+        Args: { p_email: string }
+        Returns: undefined
+      }
     }
     /* Enums definidos no schema public (usados para campos tipados) */
     Enums: {

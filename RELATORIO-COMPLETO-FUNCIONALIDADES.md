@@ -45,20 +45,13 @@ O rodapé do site contém o link oficial do Instagram **[@agnep_](https://www.in
 
 ## 3. Sistema de Login e Administrador
 
-O site possui um sistema de login completo. Qualquer pessoa pode criar uma conta pelo botão **Entrar** (com e-mail e senha, ou com o Google), mas apenas o **administrador** tem acesso ao painel de gestão.
-
-**Credenciais do administrador configuradas:**
-
-| Campo | Valor |
-|---|---|
-| E-mail | `pedroigorgoncalvesmelo@gmail.com` |
-| Senha | `Pedro123` (conforme solicitado — recomendo trocar por uma senha mais forte depois) |
+O site possui um sistema de login completo. O site não tem cadastro: as contas são criadas no painel do Supabase, e apenas o **administrador** tem acesso ao painel de gestão.
 
 **Como funciona a segurança do acesso:**
 
-1. A conta é criada normalmente pelo site ou pelo painel do Supabase, com a senha `Pedro123` (veja o arquivo `DEFINIR-SENHA-ADMIN.md` para o passo a passo exato no painel do Supabase).
-2. Um **gatilho automático** no banco (`on_auth_user_created_grant_admin`) concede a permissão de administrador ao e-mail `pedroigorgoncalvesmelo@gmail.com` assim que a conta é criada — na maioria dos casos não é preciso executar nada manualmente.
-3. Se o gatilho não funcionar (caso o usuário já exista), execute o script `CONFIGURACAO-ADMIN.sql` no SQL Editor do Supabase.
+1. A conta e a senha são criadas no painel do Supabase (veja `DEFINIR-SENHA-ADMIN.md`).
+2. A permissão de administrador é dada pelo script `CONFIGURACAO-ADMIN.sql`. Nenhum e-mail vira administrador automaticamente.
+3. As regras do banco (RLS) recusam qualquer escrita de quem não é administrador, mesmo fora do site.
 4. A rota `/admin` é protegida em duas camadas: quem não está logado é redirecionado para a página de login; quem está logado mas não é administrador vê a mensagem "Acesso Negado".
 
 ---
@@ -146,7 +139,7 @@ Cada arquivo do projeto agora contém comentários explicativos em português. A
 | `package.json` | Lista de bibliotecas do projeto |
 | `COMO-RODAR.md` | Passo a passo para executar o site |
 | `CONFIGURACAO-ADMIN.sql` | Script para ativar o acesso de administrador |
-| `DEFINIR-SENHA-ADMIN.md` | Como definir a senha `Pedro123` do administrador |
+| `DEFINIR-SENHA-ADMIN.md` | Como criar o administrador e definir a senha |
 
 ---
 

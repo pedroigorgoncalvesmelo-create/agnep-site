@@ -23,6 +23,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -62,7 +63,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   // Componente para exibir erros de carregamento nas rotas.
   // Recebe o erro e uma função reset (fornecida pelo roteador).
   console.error(error);
@@ -70,7 +71,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   // Detecta um erro específico quando faltam variáveis de ambiente do Supabase.
   // Isso permite mostrar instruções úteis ao desenvolvedor para configurar o .env.
   const isMissingSupabaseConfig =
-    error?.message?.includes("variável(is) de ambiente do Supabase") ?? false;
+    error instanceof Error && error.message.includes("variável(is) de ambiente do Supabase");
 
   if (isMissingSupabaseConfig) {
     // Mostra instruções detalhadas para criar o arquivo .env com as chaves do Supabase.

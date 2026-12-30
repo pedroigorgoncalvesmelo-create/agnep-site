@@ -1,5 +1,7 @@
 # Auditoria de Segurança — Site e Banco de Dados AGNEP
 
+> ⚠️ **Resultado superado em 30/12/2026.** Esta auditoria não testou o que uma conta comum consegue fazer depois de entrar. As falhas encontradas depois são corrigidas em `supabase/migrations/20261230000000_correcoes_seguranca.sql`.
+
 Data da auditoria: **13 de agosto de 2026**. A auditoria foi realizada simulando um invasor externo: partimos da chave pública do projeto (aquela que fica visível no código do site e no arquivo `.env`), que é a única informação que qualquer pessoa pode obter sem invadir nada, e testamos tudo o que seria possível fazer com ela. O resultado geral é **APROVADO**, com alguns pontos de melhoria listados ao final.
 
 ## 1. Testes realizados contra o banco de dados (produção)

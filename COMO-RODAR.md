@@ -45,6 +45,8 @@ Aguarde até aparecer "added XXX packages" (pode levar 1-3 minutos).
 
 ### 5. Configurar o .env
 
+O arquivo `.env` é ignorado pelo Git e nunca deve ser enviado ao GitHub.
+
 Crie um arquivo chamado `.env` na raiz da pasta `agnep-site` com o conteúdo abaixo, substituindo pelos dados do seu projeto Supabase:
 
 ```
@@ -150,10 +152,7 @@ ON CONFLICT (user_id, role) DO NOTHING;
 
 ## Acesso do Administrador
 
-O acesso administrativo usa o e-mail **pedroigorgoncalvesmelo@gmail.com** com a senha **Pedro123** (conforme solicitado; recomenda-se fortalecer a senha depois, no painel do Supabase).
-
-1. Com o site rodando, clique em **Entrar** e crie a conta (ou faça login) com o e-mail acima e a senha `Pedro123`.
-2. Um gatilho no banco concede automaticamente a role de administrador a esse e-mail. Se não funcionar, execute o script `CONFIGURACAO-ADMIN.sql` no SQL Editor do Supabase.
+1. Crie o usuário e a senha no painel do Supabase, conforme `DEFINIR-SENHA-ADMIN.md`. O site não tem tela de cadastro.
+2. Para liberar o painel, execute o script `CONFIGURACAO-ADMIN.sql` no SQL Editor do Supabase.
 3. Acesse **http://localhost:5173/admin** para abrir o painel completo de gestão.
 
-> Instruções detalhadas, inclusive como definir a senha pelo painel do Supabase, estão em `DEFINIR-SENHA-ADMIN.md`.

@@ -11,6 +11,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { inscreverEmail } from "@/lib/inscricao";
 import { PageHeader } from "@/components/page-header";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -79,22 +80,10 @@ function NovidadesPage() {
       return;
     }
     setEnviando(true);
-    // Grava a inscrição sem o .select(): assim não exige política SELECT para o visitante anônimo.
-    const { error } = await supabase.from("inscricoes").insert({ email: emailLimpo, ativo: true });
+    const erro = await inscreverEmail(emailLimpo);
     setEnviando(false);
-    if (error) {
-      // Se o e-mail já está inscrito (viola unique), tratamos como sucesso amigável
-      if (error?.code === "23505") {
-        setMensagem("Este e-mail já está inscrito! Você receberá os avisos das novidades. 🎉");
-      } else {
-        // Exibe o código real do erro do Supabase para facilitar o diagnóstico
-        const detalhe = error ? `${error.message ?? ""}${error.details ? ` (${error.details})` : ""}` : "";
-        setErroInscricao(
-          `Não foi possível concluir a inscrição (código ${error?.code ?? "?"}). ${detalhe}`
-        );
-        // Mostra o erro completo no console do navegador para o diagnóstico
-        console.error("[inscricao] erro:", error);
-      }
+    if (erro) {
+      setErroInscricao(erro);
     } else {
       setMensagem("Inscrição realizada com sucesso! Você será avisado por e-mail sempre que houver uma nova publicação. 🎉");
       setEmail("");

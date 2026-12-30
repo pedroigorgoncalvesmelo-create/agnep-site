@@ -95,11 +95,9 @@ Se o site abrir mas mostrar conteúdo vazio ou erro de tabela, o banco precisa s
 
 ## Passo 7 — Criar a conta de administrador
 
-1. Com o site rodando (`npm run dev`), abra http://localhost:5173 e clique em **Entrar**.
-2. Crie a conta (ou faça login) com:
-   - **E-mail:** `pedroigorgoncalvesmelo@gmail.com`
-   - **Senha:** `Pedro123`
-3. Um gatilho automático no banco libera o acesso de administrador para esse e-mail. Se o painel `/admin` ainda mostrar "Acesso Negado", execute o script `CONFIGURACAO-ADMIN.sql` no SQL Editor do Supabase (mesmo lugar do Passo 5).
+1. No painel do Supabase, em **Authentication → Users → Add user**, crie o usuário com o e-mail do administrador e uma senha longa e exclusiva. Não escreva a senha em arquivos do projeto.
+2. Execute o script `CONFIGURACAO-ADMIN.sql` no SQL Editor (mesmo lugar do Passo 5), conferindo antes o e-mail do script.
+3. Abra o site, clique em **Entrar** e faça login.
 
 ---
 

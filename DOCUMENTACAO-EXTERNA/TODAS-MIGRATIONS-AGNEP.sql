@@ -624,3 +624,8 @@ SELECT u.email, r.role
 FROM auth.users u
 JOIN public.user_roles r ON u.id = r.user_id
 WHERE u.email = 'pedroigorgoncalvesmelo@gmail.com';
+
+-- ATENÇÃO: depois deste arquivo, execute também, nesta ordem:
+--   supabase/migrations/20260815000000_novidades.sql
+--   supabase/migrations/20260816000000_checkpoints.sql
+--   supabase/migrations/20261230000000_correcoes_seguranca.sql  (obrigatório: segurança)

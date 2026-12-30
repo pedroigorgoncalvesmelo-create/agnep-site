@@ -21,6 +21,7 @@
   - Após o "vite build" (o dist/server precisa existir).
   - Na Vercel: buildCommand = "vite build && node scripts/gen-static-index.mjs"
 */
+import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
@@ -36,13 +37,41 @@ const response = await server.default.fetch(
   {},
   {}
 );
-const html = await response.text();
+let html = await response.text();
 
 if (!html.includes("DOCTYPE")) {
   throw new Error(
     `O HTML gerado não contém DOCTYPE (status ${response.status}). Ajuste a rota raiz.`
   );
 }
+
+/*
+  Content-Security-Policy: só rodam os scripts do próprio site e os scripts
+  embutidos deste HTML, identificados pelo hash. Por isso ela é gerada aqui, a
+  cada build, e não no vercel.json. X-Frame-Options continua no vercel.json,
+  porque a CSP em <meta> não controla frames.
+*/
+const hashes = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(
+  ([, code]) => `'sha256-${createHash("sha256").update(code).digest("base64")}'`
+);
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' ${[...new Set(hashes)].join(" ")}`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  "frame-src https://www.youtube.com https://www.google.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+// Logo após o charset, que precisa estar no início do documento, e antes de qualquer script.
+const anchor = html.match(/<meta charset=[^>]*>/i)?.[0];
+if (!anchor || html.indexOf("<script") < html.indexOf(anchor)) {
+  throw new Error("Não encontrei onde inserir a CSP no HTML gerado.");
+}
+html = html.replace(anchor, `${anchor}<meta http-equiv="Content-Security-Policy" content="${csp}"/>`);
 
 // Garante o diretório de saída
 mkdirSync(distClient, { recursive: true });

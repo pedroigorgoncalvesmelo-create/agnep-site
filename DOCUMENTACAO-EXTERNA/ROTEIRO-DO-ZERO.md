@@ -79,8 +79,8 @@ Estas criações de tabelas são necessárias para o site funcionar por completo
 O rate limit de e-mails do Supabase deve ter sido liberado após horas sem tentativas. Vamos tentar o caminho mais simples primeiro:
 
 1. Abra **http://localhost:5173/auth**
-2. Clique em **"Já tem uma conta? Entrar"**
-3. E-mail: `pedroigorgoncalvesmelo@gmail.com` | Senha: `Pedro123`
+2. Se ainda não houver usuário, crie-o conforme `DEFINIR-SENHA-ADMIN.md`
+3. Digite o e-mail do administrador e a senha definida no painel do Supabase
 4. Clique em **Entrar**
 
 **Se der erro "Não foi possível conectar":** desative temporariamente antivírus/firewall e tente de novo; ou teste em aba anônima.
@@ -93,8 +93,8 @@ O rate limit de e-mails do Supabase deve ter sido liberado após horas sem tenta
 1. No Supabase → **Authentication → Users**:
    - Clique na linha do seu e-mail
    - Marque **"Email confirmed"** (se estiver desmarcado) e salve
-2. Ainda no painel do seu usuário, role até **"Reset password"**, clique em **"Send password recovery"** e abra o link do e-mail **rapidamente** (em menos de 10 minutos) para definir a senha `Pedro123`.
-3. Se tudo falhar, use o script de emergência: abra o arquivo **`CONFIGURACAO-ADMIN.sql`** (está na pasta do projeto), copie tudo e cole no **SQL Editor** do Supabase, clicando em **Run**. Ele garante que seu e-mail existe, confirmado, com senha e role de admin.
+2. Ainda no painel do seu usuário, role até **"Reset password"**, clique em **"Send password recovery"** e abra o link do e-mail **rapidamente** (em menos de 10 minutos) para definir uma senha nova.
+3. Se tudo falhar, use o script de emergência: abra o arquivo **`CONFIGURACAO-ADMIN.sql`** (está na pasta do projeto), copie tudo e cole no **SQL Editor** do Supabase, clicando em **Run**. Ele dá a função de administrador a um usuário que já existe.
 
 ---
 
